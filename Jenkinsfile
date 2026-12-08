@@ -71,7 +71,7 @@ pipeline {
                 expression { params.RUN_API_TESTS != false }
             }
             steps {
-                build job: 'shop-cicd-pipeline',
+                build job: 'cloudtax-erp-api-tests',
                       parameters: [
                           string(name: 'BASE_URL', value: 'http://cloudtax-erp-test:5000'),
                           string(name: 'MARKER', value: (params.TEST_MARKER ?: 'smoke or regression'))
