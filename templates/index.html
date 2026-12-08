@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudTax ERP · 企业大财务与税务工作台</title>
+  <style>
+    :root {
+      --sidebar-bg: #0f1d32;
+      --sidebar-hover: #1a2d4a;
+      --sidebar-active: #1d4ed8;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #047857;
+      --success-bg: #d1fae5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      display: flex;
+      min-height: 100vh;
+    }
+    .num { font-variant-numeric: tabular-nums; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    aside {
+      width: 224px;
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+    }
+    .logo-area {
+      height: 58px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px;
+    }
+    .logo-title { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
+    .logo-sub { font-size: 10.5px; color: #94a3b8; }
+    .menu-group { padding: 14px 10px 4px; font-size: 11px; color: #64748b; letter-spacing: 0.5px; padding-left: 18px; }
+    .nav-item {
+      margin: 2px 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      text-align: left;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+    .nav-badge {
+      font-size: 11px; background: rgba(255,255,255,0.18); padding: 1px 7px; border-radius: 999px;
+    }
+    .sidebar-foot {
+      margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11.5px; color: #94a3b8;
+    }
+    .layout-right {
+      margin-left: 224px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 58px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .ctx-label { font-size: 12px; color: var(--muted); }
+    .tax-tag {
+      font-size: 11.5px; padding: 3px 8px; border-radius: 4px;
+      background: var(--info-bg); color: var(--info); font-weight: 600;
+    }
+    .user-chip {
+      font-size: 12.5px; color: var(--text); background: #f3f4f6;
+      padding: 5px 10px; border-radius: 999px;
+    }
+    .content { padding: 20px 22px 48px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+    }
+    .page-head h1 { margin: 0; font-size: 18px; font-weight: 700; color: #111827; }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      border-top: 3px solid #cbd5e1;
+    }
+    .kpi-card.blue { border-top-color: #2563eb; }
+    .kpi-card.amber { border-top-color: #d97706; }
+    .kpi-card.emerald { border-top-color: #059669; }
+    .kpi-card.slate { border-top-color: #0f1d32; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .kpi-foot { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; font-size: 14px; background: #fafbfc;
+    }
+    .toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: #fff;
+    }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14); }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-default { background: #fff; border-color: #d1d5db; color: var(--text); }
+    .btn-default:hover { background: #f9fafb; border-color: #9ca3af; }
+    .btn-success { background: #ecfdf5; border-color: #a7f3d0; color: var(--success); }
+    .btn-success:hover { background: #d1fae5; }
+    .btn-warn { background: #fffbeb; border-color: #fde68a; color: var(--warn); }
+    .btn-warn:hover { background: #fef3c7; }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; white-space: nowrap; }
+    tbody tr:hover { background: #f9fafb; }
+    tbody tr:last-child td { border-bottom: none; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+    .pill-draft { background: var(--warn-bg); color: var(--warn); }
+    .pill-audited { background: var(--info-bg); color: var(--info); }
+    .pill-posted { background: var(--success-bg); color: var(--success); }
+    .pill-void { background: #f3f4f6; color: #6b7280; text-decoration: line-through; }
+    .pill-out { background: #eff6ff; color: #1d4ed8; }
+    .pill-in { background: #f5f3ff; color: #6d28d9; }
+    .actions { display: flex; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+    .empty-row { text-align: center; color: var(--muted); padding: 36px 12px; }
+    .dash-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .dash-cols { grid-template-columns: 1fr; } }
+    .entry-detail { font-size: 12px; color: #4b5563; line-height: 1.6; }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 10px; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); overflow: hidden;
+    }
+    .modal.modal-lg { max-width: 780px; }
+    .modal.modal-md { max-width: 520px; }
+    .modal-head {
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 15px; background: #f8fafc;
+    }
+    .modal-body { padding: 18px 20px; max-height: 75vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 10px; background: #fafbfc;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .field input, .field select { width: 100%; }
+    .alert-err {
+      display: none; background: var(--danger-bg); color: var(--danger);
+      border: 1px solid #fecaca; border-radius: 6px; padding: 8px 12px;
+      font-size: 12.5px; margin-bottom: 12px;
+    }
+    .alert-err.show { display: block; }
+    .balance-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 6px; margin-top: 10px; font-size: 13px;
+    }
+    .calc-preview {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px; margin-top: 8px; text-align: center;
+    }
+    .calc-preview .lbl { font-size: 11.5px; color: var(--muted); }
+    .calc-preview .val { font-size: 16px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .toast {
+      position: fixed; top: 70px; right: 22px; z-index: 80;
+      padding: 10px 16px; border-radius: 7px; color: #fff; font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18); display: none; max-width: 380px;
+    }
+    .toast.show { display: block; }
+    .toast.success { background: #047857; }
+    .toast.error { background: #b91c1c; }
+    .toast.warn { background: #b45309; }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 6px;
+      overflow-x: auto; font-size: 12.5px; min-height: 100px; margin: 12px 0 0;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="logo-area">
+      <div class="logo-mark">税</div>
+      <div>
+        <div class="logo-title">CloudTax ERP</div>
+        <div class="logo-sub">企业大财务 · 业财税一体化</div>
+      </div>
+    </div>
+
+    <div class="menu-group">财务核算</div>
+    <button class="nav-item active" data-testid="nav-dashboard" onclick="switchView('dashboard')">
+      <span>财务总览</span>
+    </button>
+    <button class="nav-item" data-testid="nav-vouchers" onclick="switchView('vouchers')">
+      <span>记账凭证</span>
+      <span class="nav-badge" id="badgeDraft" data-testid="badge-draft">0</span>
+    </button>
+
+    <div class="menu-group">税务管理</div>
+    <button class="nav-item" data-testid="nav-invoices" onclick="switchView('invoices')">
+      <span>发票管理</span>
+      <span class="nav-badge" id="badgeInv" data-testid="badge-inv-pending">0</span>
+    </button>
+    <button class="nav-item" data-testid="nav-tax" onclick="switchView('tax')">
+      <span>增值税申报</span>
+    </button>
+
+    <div class="menu-group">测试辅助</div>
+    <button class="nav-item" data-testid="nav-api" onclick="switchView('api')">
+      <span>开放 API 调试</span>
+    </button>
+
+    <div class="sidebar-foot">
+      <div>环境：CI/CD 自动化靶场</div>
+      <div style="margin-top: 3px;">精度：Decimal ROUND_HALF_UP</div>
+    </div>
+  </aside>
+
+  <div class="layout-right">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="ctx-label">核算账套</span>
+        <select id="companySelect" data-testid="select-company" onchange="onContextChange()">
+          <option value="c1">北京华盛科技有限公司</option>
+          <option value="c2">上海智联贸易有限公司</option>
+        </select>
+        <span id="taxTypeTag" class="tax-tag" data-testid="tax-type-tag">一般纳税人</span>
+        <span class="ctx-label" style="margin-left: 8px;">会计期间</span>
+        <select id="periodSelect" data-testid="select-period" onchange="onContextChange()">
+          <option value="2026-12">2026年12期</option>
+          <option value="2026-11">2026年11期</option>
+        </select>
+      </div>
+      <div class="topbar-right">
+        <span id="userStatus" class="user-chip" data-testid="user-status">访客（只读）</span>
+        <button id="btnOpenLogin" class="btn btn-primary" data-testid="btn-open-login" onclick="openLoginModal()">账号登录</button>
+        <button id="btnLogout" class="btn btn-default hidden" data-testid="btn-logout" onclick="logout()">退出</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+    <main class="content">
+      <section id="view-dashboard" class="view active">
+        <div class="page-head">
+          <div>
+            <h1>财务总览工作台</h1>
+            <div class="page-sub" id="dashCompanyMeta" data-testid="dash-company-meta"></div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-default" data-testid="btn-quick-invoice" onclick="switchView('invoices'); openInvoiceModal();">+ 录入发票</button>
+            <button class="btn btn-primary" data-testid="btn-quick-voucher" onclick="switchView('vouchers'); openVoucherModal();">+ 新增凭证</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-label"><span>本期收入（不含税）</span><span>CNY</span></div>
+            <div class="kpi-val" id="kpiRevenue" data-testid="kpi-revenue">0.00</div>
+            <div class="kpi-foot" id="kpiInvCount">发票总数：0 张</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label"><span>本期销项税额</span><span>OUTPUT</span></div>
+            <div class="kpi-val" id="kpiOutTax" data-testid="kpi-output-tax">0.00</div>
+            <div class="kpi-foot">已自动剔除红冲发票</div>
+          </div>
+          <div class="kpi-card emerald">
+            <div class="kpi-label"><span>已认证进项税额</span><span>INPUT</span></div>
+            <div class="kpi-val" id="kpiInTax" data-testid="kpi-input-tax">0.00</div>
+            <div class="kpi-foot" id="kpiWaitTax" data-testid="kpi-pending-tax">待认证进项税：0.00</div>
+          </div>
+          <div class="kpi-card slate">
+            <div class="kpi-label"><span>预计应纳增值税</span><span id="kpiDeclState">未申报</span></div>
+            <div class="kpi-val" id="kpiVat" data-testid="kpi-vat-payable">0.00</div>
+            <div class="kpi-foot" id="kpiBurden">增值税税负率：0.00%</div>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="card">
+            <div class="card-head">
+              <span>近期记账凭证</span>
+              <button class="btn btn-sm btn-default" onclick="switchView('vouchers')">全部凭证 →</button>
+            </div>
+            <div class="table-scroll">
+              <table data-testid="dash-voucher-table">
+                <thead>
+                  <tr>
+                    <th>凭证号</th>
+                    <th>日期</th>
+                    <th>摘要</th>
+                    <th class="num">借方合计</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="dashVoucherBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>本期税费测算摘要</span>
+              <button class="btn btn-sm btn-default" onclick="switchView('tax')">去申报 →</button>
+            </div>
+            <table>
+              <tbody>
+                <tr><td>应纳增值税</td><td class="num" id="sumVat">0.00</td></tr>
+                <tr><td>期末留抵税额</td><td class="num" id="sumCredit">0.00</td></tr>
+                <tr><td>城市维护建设税 (7%)</td><td class="num" id="sumUrban">0.00</td></tr>
+                <tr><td>教育费附加 (3%)</td><td class="num" id="sumEdu">0.00</td></tr>
+                <tr><td>地方教育附加 (2%)</td><td class="num" id="sumLocalEdu">0.00</td></tr>
+                <tr style="background:#f8fafc;font-weight:700;">
+                  <td>税费合计</td>
+                  <td class="num" id="sumTotal" data-testid="dash-total-tax">0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-vouchers" class="view">
+        <div class="page-head">
+          <div>
+            <h1>记账凭证管理</h1>
+            <div class="page-sub">支持借贷平衡强校验、草稿审核/反审核、过账与批量审核</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-default" data-testid="btn-batch-audit" onclick="batchAuditVouchers()">批量审核选中</button>
+            <button class="btn btn-primary" data-testid="btn-add-voucher" onclick="openVoucherModal()">+ 新增记账凭证</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="vSearch" data-testid="input-voucher-search" placeholder="搜索凭证号或摘要..." style="width:230px;" oninput="loadVouchers()" />
+            <select id="vStatus" data-testid="select-voucher-status" onchange="loadVouchers()">
+              <option value="all">全部状态</option>
+              <option value="草稿">草稿</option>
+              <option value="已审核">已审核</option>
+              <option value="已过账">已过账</option>
+              <option value="已作废">已作废</option>
+            </select>
+            <button class="btn btn-default" data-testid="btn-voucher-reset" onclick="resetVoucherFilter()">重置</button>
+          </div>
+          <div class="table-scroll">
+            <table data-testid="voucher-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" id="chkAllVouchers" data-testid="chk-all-vouchers" onchange="toggleAllVouchers(this)" /></th>
+                  <th>凭证号</th>
+                  <th>制单日期</th>
+                  <th>摘要与分录明细</th>
+                  <th class="num">借方合计</th>
+                  <th class="num">贷方合计</th>
+                  <th>制单/审核</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="voucherBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-invoices" class="view">
+        <div class="page-head">
+          <div>
+            <h1>发票管理（数电票池）</h1>
+            <div class="page-sub">价税自动精确计算；进项认证后自动抵扣当期增值税，支持一键生成记账凭证</div>
+          </div>
+          <button class="btn btn-primary" data-testid="btn-add-invoice" onclick="openInvoiceModal()">+ 开具 / 录入发票</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="invSearch" data-testid="input-invoice-search" placeholder="搜索发票号码或往来单位..." style="width:240px;" oninput="loadInvoices()" />
+            <select id="invDir" data-testid="select-invoice-direction" onchange="loadInvoices()">
+              <option value="all">全部方向</option>
+              <option value="output">销项发票</option>
+              <option value="input">进项发票</option>
+            </select>
+            <select id="invStatus" data-testid="select-invoice-status" onchange="loadInvoices()">
+              <option value="all">全部状态</option>
+              <option value="已开具">已开具</option>
+              <option value="待认证">待认证</option>
+              <option value="已认证">已认证</option>
+              <option value="已红冲">已红冲</option>
+            </select>
+            <button class="btn btn-default" data-testid="btn-invoice-reset" onclick="resetInvoiceFilter()">重置</button>
+          </div>
+          <div class="table-scroll">
+            <table data-testid="invoice-table">
+              <thead>
+                <tr>
+                  <th>方向</th>
+                  <th>发票号码</th>
+                  <th>票种</th>
+                  <th>往来单位</th>
+                  <th class="num">不含税金额</th>
+                  <th class="num">税率</th>
+                  <th class="num">税额</th>
+                  <th class="num">价税合计</th>
+                  <th>状态</th>
+                  <th>关联凭证</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-tax" class="view">
+        <div class="page-head">
+          <div>
+            <h1>增值税及附加税费申报表（试算）</h1>
+            <div class="page-sub">数据实时取自当期未红冲销项发票与已认证进项发票</div>
+          </div>
+          <button id="btnDeclareTax" class="btn btn-primary" data-testid="btn-declare-tax" onclick="askDeclareTax()">一键提交申报</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span id="taxSheetTitle">申报表主表</span>
+            <span id="taxDeclBadge" class="pill pill-draft" data-testid="tax-declare-status">未申报</span>
+          </div>
+          <div id="taxReceiptBar" class="toolbar hidden" data-testid="tax-receipt-bar" style="background:#ecfdf5;color:#047857;font-weight:600;"></div>
+          <table data-testid="tax-table">
+            <thead>
+              <tr>
+                <th style="width:70px;">栏次</th>
+                <th>项目名称</th>
+                <th>计税说明</th>
+                <th class="num" style="width:180px;">本期金额（元）</th>
+              </tr>
+            </thead>
+            <tbody id="taxTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-api" class="view">
+        <div class="page-head">
+          <div>
+            <h1>开放 API 调试</h1>
+            <div class="page-sub">供接口自动化（Pytest + Requests）与联调测试使用</div>
+          </div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <ul style="line-height:1.95;margin-top:0;padding-left:20px;">
+            <li><code>GET /health</code> — 服务健康检查</li>
+            <li><code>POST /api/login</code> — 账号登录获取 Bearer Token</li>
+            <li><code>GET / POST /api/vouchers</code> — 凭证查询 / 新增（含 Decimal 借贷平衡校验）</li>
+            <li><code>POST /api/vouchers/&lt;id&gt;/{audit|unaudit|post|void}</code> — 凭证审批流状态机</li>
+            <li><code>GET / POST /api/invoices</code> — 发票查询 / 录入（价税自动计算）</li>
+            <li><code>POST /api/invoices/&lt;id&gt;/{certify|generate-voucher|red-flush}</code> — 进项认证 / 生凭证 / 红冲</li>
+            <li><code>GET /api/tax/summary</code> &amp; <code>POST /api/tax/declare</code> — 税表试算与申报</li>
+          </ul>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" data-testid="btn-debug-health" onclick="debugApi('/health')">试调 /health</button>
+            <button class="btn btn-default" data-testid="btn-debug-tax" onclick="debugApi('/api/tax/summary?company=' + curCompany() + '&period=' + curPeriod())">试调 /api/tax/summary</button>
+            <button class="btn btn-default" data-testid="btn-debug-vouchers" onclick="debugApi('/api/vouchers?company=' + curCompany() + '&period=' + curPeriod())">试调 /api/vouchers</button>
+            <button class="btn btn-default" data-testid="btn-debug-invoices" onclick="debugApi('/api/invoices?company=' + curCompany() + '&period=' + curPeriod())">试调 /api/invoices</button>
+          </div>
+          <pre id="apiOutput" data-testid="api-output">点击上方按钮查看接口返回 JSON...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loginModal" class="modal-mask" data-testid="login-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <span>财务系统登录</span>
+        <button class="btn btn-sm btn-default" data-testid="btn-close-login" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form onsubmit="handleLogin(event)" novalidate>
+        <div class="modal-body">
+          <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">
+            默认演示账号：<code>13800138000</code> / <code>test123456</code>（角色：财务主管）
+          </div>
+          <div id="loginError" class="alert-err" data-testid="login-error" role="alert"></div>
+          <div class="field">
+            <label for="phoneInput">手机号</label>
+            <input type="text" id="phoneInput" data-testid="input-phone" placeholder="请输入手机号" />
+          </div>
+          <div class="field">
+            <label for="pwdInput">密码</label>
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="pwdInput" data-testid="input-password" placeholder="请输入密码" style="flex:1;" />
+              <button type="button" class="btn btn-default" data-testid="btn-toggle-pwd" onclick="togglePwd()">显示</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" onclick="closeModal('loginModal')">取消</button>
+          <button type="submit" class="btn btn-primary" data-testid="btn-submit-login">登录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="voucherModal" class="modal-mask" data-testid="voucher-modal" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <span>新增记账凭证</span>
+        <button class="btn btn-sm btn-default" data-testid="btn-close-voucher" onclick="closeModal('voucherModal')">✕</button>
+      </div>
+      <form onsubmit="submitVoucher(event)" novalidate>
+        <div class="modal-body">
+          <div id="voucherError" class="alert-err" data-testid="voucher-error" role="alert"></div>
+          <div style="display:grid;grid-template-columns:110px 160px 1fr;gap:12px;margin-bottom:12px;">
+            <div class="field">
+              <label>凭证字</label>
+              <select id="vfType" data-testid="select-voucher-type">
+                <option value="记">记</option>
+                <option value="收">收</option>
+                <option value="付">付</option>
+                <option value="转">转</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>制单日期</label>
+              <input type="date" id="vfDate" data-testid="input-voucher-date" value="2026-12-08" />
+            </div>
+            <div class="field">
+              <label>主摘要</label>
+              <input type="text" id="vfSummary" data-testid="input-voucher-summary" placeholder="例如：支付 12 月办公室租金" />
+            </div>
+          </div>
+          <div class="table-scroll" style="border:1px solid var(--border);border-radius:6px;">
+            <table data-testid="voucher-entry-table">
+              <thead>
+                <tr>
+                  <th style="width:26%;">分录摘要</th>
+                  <th style="width:34%;">会计科目</th>
+                  <th class="num" style="width:16%;">借方金额</th>
+                  <th class="num" style="width:16%;">贷方金额</th>
+                  <th style="width:8%;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="entryRows"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-default" data-testid="btn-add-entry-row" onclick="addEntryRow()">+ 添加分录行</button>
+          </div>
+          <div class="balance-bar">
+            <div>
+              借方合计：<strong id="vSumDebit" data-testid="voucher-sum-debit" class="num">0.00</strong>
+              <span style="margin:0 12px;color:#cbd5e1;">|</span>
+              贷方合计：<strong id="vSumCredit" data-testid="voucher-sum-credit" class="num">0.00</strong>
+            </div>
+            <span id="vBalanceBadge" class="pill pill-draft" data-testid="voucher-balance-status">待录入金额</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" onclick="closeModal('voucherModal')">取消</button>
+          <button type="submit" class="btn btn-primary" data-testid="btn-save-voucher">保存凭证</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="invoiceModal" class="modal-mask" data-testid="invoice-modal" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <span>开具 / 录入数电发票</span>
+        <button class="btn btn-sm btn-default" data-testid="btn-close-invoice" onclick="closeModal('invoiceModal')">✕</button>
+      </div>
+      <form onsubmit="submitInvoice(event)" novalidate>
+        <div class="modal-body">
+          <div id="invoiceError" class="alert-err" data-testid="invoice-error" role="alert"></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>发票方向</label>
+              <select id="ifDir" data-testid="select-inv-direction">
+                <option value="output">销项发票（开出）</option>
+                <option value="input">进项发票（取得）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>发票种类</label>
+              <select id="ifType" data-testid="select-inv-type">
+                <option value="数电专票">数电专票</option>
+                <option value="数电普票">数电普票</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>往来单位名称</label>
+            <input type="text" id="ifParty" data-testid="input-inv-party" placeholder="请输入客户或供应商全称" />
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>不含税金额（元）</label>
+              <input type="number" step="0.01" id="ifAmount" data-testid="input-inv-amount" placeholder="例如 10000.00" oninput="recalcInvoice()" />
+            </div>
+            <div class="field">
+              <label>税率 / 征收率</label>
+              <select id="ifRate" data-testid="select-inv-rate" onchange="recalcInvoice()">
+                <option value="0.13">13%</option>
+                <option value="0.09">9%</option>
+                <option value="0.06">6%</option>
+                <option value="0.03">3%</option>
+                <option value="0.01">1%</option>
+                <option value="0">0%（免税）</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-preview">
+            <div><div class="lbl">不含税金额</div><div class="val" id="prevAmt">0.00</div></div>
+            <div><div class="lbl">税额</div><div class="val" id="prevTax" data-testid="preview-inv-tax">0.00</div></div>
+            <div><div class="lbl">价税合计</div><div class="val" id="prevTotal" data-testid="preview-inv-total" style="color:#1d4ed8;">0.00</div></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" onclick="closeModal('invoiceModal')">取消</button>
+          <button type="submit" class="btn btn-primary" data-testid="btn-save-invoice">保存发票</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-mask" data-testid="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="confirmTitle">操作确认</span>
+        <button class="btn btn-sm btn-default" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body" id="confirmText" data-testid="confirm-text" style="line-height:1.7;"></div>
+      <div class="modal-foot">
+        <button class="btn btn-default" data-testid="btn-confirm-cancel" onclick="closeModal('confirmModal')">取消</button>
+        <button class="btn btn-primary" id="confirmOkBtn" data-testid="btn-confirm-ok" onclick="runConfirmAction()">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECTS = [
+      "1001 库存现金",
+      "1002 银行存款",
+      "1122 应收账款",
+      "2202 应付账款",
+      "222101 应交税费-应交增值税(进项税额)",
+      "222102 应交税费-应交增值税(销项税额)",
+      "6001 主营业务收入",
+      "6401 主营业务成本",
+      "6602 管理费用"
+    ];
+
+    let authToken = localStorage.getItem("erp_token") || "";
+    let authPhone = localStorage.getItem("erp_phone") || "";
+    let currentView = "dashboard";
+    let confirmHandler = null;
+    let toastTimer = null;
+
+    function curCompany() { return document.getElementById("companySelect").value; }
+    function curPeriod() { return document.getElementById("periodSelect").value; }
+
+    function escapeHtml(s) {
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      return val.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function toCents(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.round(n * 100) : 0;
+    }
+
+    function showToast(msg, type = "success") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = "toast"; }, 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function askConfirm(title, text, okText, handler, danger = false) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmText").textContent = text;
+      const btn = document.getElementById("confirmOkBtn");
+      btn.textContent = okText;
+      btn.className = danger ? "btn btn-danger" : "btn btn-primary";
+      confirmHandler = handler;
+      openModal("confirmModal");
+    }
+
+    async function runConfirmAction() {
+      const fn = confirmHandler;
+      closeModal("confirmModal");
+      if (fn) await fn();
+    }
+
+    function syncAuthUi() {
+      const chip = document.getElementById("userStatus");
+      const btnIn = document.getElementById("btnOpenLogin");
+      const btnOut = document.getElementById("btnLogout");
+      if (authToken) {
+        chip.textContent = `财务主管 · ${authPhone}`;
+        btnIn.classList.add("hidden");
+        btnOut.classList.remove("hidden");
+      } else {
+        chip.textContent = "访客（只读）";
+        btnIn.classList.remove("hidden");
+        btnOut.classList.add("hidden");
+      }
+    }
+
+    function requireLogin() {
+      if (authToken) return true;
+      showToast("请先登录财务账号后再执行写操作", "warn");
+      openLoginModal();
+      return false;
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError").classList.remove("show");
+      openModal("loginModal");
+      document.getElementById("phoneInput").focus();
+    }
+
+    function togglePwd() {
+      const el = document.getElementById("pwdInput");
+      const btn = document.querySelector('[data-testid="btn-toggle-pwd"]');
+      if (el.type === "password") { el.type = "text"; btn.textContent = "隐藏"; }
+      else { el.type = "password"; btn.textContent = "显示"; }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById("phoneInput").value.trim();
+      const password = document.getElementById("pwdInput").value;
+      const err = document.getElementById("loginError");
+      if (!phone || !password) {
+        err.textContent = "请输入手机号和密码";
+        err.classList.add("show");
+        return;
+      }
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.msg || "登录失败";
+        err.classList.add("show");
+        return;
+      }
+      authToken = data.token;
+      authPhone = data.phone;
+      localStorage.setItem("erp_token", authToken);
+      localStorage.setItem("erp_phone", authPhone);
+      syncAuthUi();
+      closeModal("loginModal");
+      showToast("登录成功，已开启财务主管操作权限", "success");
+    }
+
+    function logout() {
+      authToken = "";
+      authPhone = "";
+      localStorage.removeItem("erp_token");
+      localStorage.removeItem("erp_phone");
+      syncAuthUi();
+      showToast("已退出登录", "warn");
+    }
+
+    async function authPost(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${authToken}`
+        },
+        body: payload ? JSON.stringify(payload) : "{}"
+      });
+      const data = await res.json();
+      if (res.status === 401) {
+        logout();
+        openLoginModal();
+      }
+      return { res, data };
+    }
+
+    function switchView(name) {
+      currentView = name;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelector(`[data-testid="nav-${name}"]`).classList.add("active");
+      document.getElementById(`view-${name}`).classList.add("active");
+      refreshCurrent();
+    }
+
+    function onContextChange() {
+      refreshCurrent();
+    }
+
+    async function refreshBadgesAndSummary() {
+      const res = await fetch(`/api/tax/summary?company=${curCompany()}&period=${curPeriod()}`);
+      const { summary } = await res.json();
+      document.getElementById("taxTypeTag").textContent = summary.company.tax_type;
+      document.getElementById("badgeDraft").textContent = summary.voucher_draft;
+      document.getElementById("badgeInv").textContent = summary.invoice_pending_cert;
+      return summary;
+    }
+
+    async function refreshCurrent() {
+      const summary = await refreshBadgesAndSummary();
+      if (currentView === "dashboard") await renderDashboard(summary);
+      if (currentView === "vouchers") await loadVouchers();
+      if (currentView === "invoices") await loadInvoices();
+      if (currentView === "tax") renderTaxSheet(summary);
+    }
+
+    function statusPill(st) {
+      const map = {
+        "草稿": "pill-draft",
+        "待认证": "pill-draft",
+        "已审核": "pill-audited",
+        "已开具": "pill-audited",
+        "已过账": "pill-posted",
+        "已认证": "pill-posted",
+        "已作废": "pill-void",
+        "已红冲": "pill-void"
+      };
+      return `<span class="pill ${map[st] || "pill-draft"}">${escapeHtml(st)}</span>`;
+    }
+
+    async function renderDashboard(s) {
+      document.getElementById("dashCompanyMeta").textContent =
+        `${s.company.name} · 纳税人识别号：${s.company.tax_id} · 会计期间：${s.period}`;
+      document.getElementById("kpiRevenue").textContent = fmtMoney(s.output_amount);
+      document.getElementById("kpiInvCount").textContent = `本期发票：${s.invoice_total} 张（待认证 ${s.invoice_pending_cert} 张）`;
+      document.getElementById("kpiOutTax").textContent = fmtMoney(s.output_tax);
+      document.getElementById("kpiInTax").textContent = fmtMoney(s.input_tax_certified);
+      document.getElementById("kpiWaitTax").textContent = `待认证进项税：${fmtMoney(s.input_tax_pending)}`;
+      document.getElementById("kpiVat").textContent = fmtMoney(s.vat_payable);
+      document.getElementById("kpiDeclState").textContent = s.declared ? "已申报" : "未申报";
+      document.getElementById("kpiBurden").textContent = `增值税税负率：${s.tax_burden_rate.toFixed(2)}%`;
+
+      document.getElementById("sumVat").textContent = fmtMoney(s.vat_payable);
+      document.getElementById("sumCredit").textContent = fmtMoney(s.vat_credit);
+      document.getElementById("sumUrban").textContent = fmtMoney(s.urban_tax);
+      document.getElementById("sumEdu").textContent = fmtMoney(s.edu_tax);
+      document.getElementById("sumLocalEdu").textContent = fmtMoney(s.local_edu_tax);
+      document.getElementById("sumTotal").textContent = fmtMoney(s.total_tax);
+
+      const res = await fetch(`/api/vouchers?company=${curCompany()}&period=${curPeriod()}`);
+      const data = await res.json();
+      const body = document.getElementById("dashVoucherBody");
+      const top = (data.items || []).slice(0, 5);
+      if (!top.length) {
+        body.innerHTML = '<tr><td colspan="5" class="empty-row">本期暂无记账凭证</td></tr>';
+        return;
+      }
+      body.innerHTML = top.map(v => `
+        <tr>
+          <td><strong>${escapeHtml(v.voucher_no)}</strong></td>
+          <td>${escapeHtml(v.date)}</td>
+          <td>${escapeHtml(v.summary)}</td>
+          <td class="num">${fmtMoney(v.total_debit)}</td>
+          <td>${statusPill(v.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadVouchers() {
+      const q = document.getElementById("vSearch").value.trim();
+      const st = document.getElementById("vStatus").value;
+      const p = new URLSearchParams({ company: curCompany(), period: curPeriod() });
+      if (q) p.set("q", q);
+      if (st !== "all") p.set("status", st);
+      const res = await fetch(`/api/vouchers?${p.toString()}`);
+      const data = await res.json();
+      document.getElementById("chkAllVouchers").checked = false;
+      const body = document.getElementById("voucherBody");
+      if (!data.items.length) {
+        body.innerHTML = '<tr><td colspan="9" class="empty-row" data-testid="voucher-empty">当前筛选条件下暂无凭证</td></tr>';
+        return;
+      }
+      body.innerHTML = data.items.map(v => {
+        const lines = v.entries.map(e =>
+          `${e.debit > 0 ? "借" : "贷"}：${escapeHtml(e.subject)}（${fmtMoney(e.debit > 0 ? e.debit : e.credit)}）`
+        ).join("<br/>");
+        let btns = "";
+        if (v.status === "草稿") {
+          btns = `
+            <button class="btn btn-sm btn-success" data-testid="btn-audit-${v.id}" onclick="voucherAction(${v.id}, 'audit', '审核通过')">审核</button>
+            <button class="btn btn-sm btn-danger" data-testid="btn-void-${v.id}" onclick="askVoidVoucher(${v.id}, '${escapeHtml(v.voucher_no)}')">作废</button>
+          `;
+        } else if (v.status === "已审核") {
+          btns = `
+            <button class="btn btn-sm btn-primary" data-testid="btn-post-${v.id}" onclick="voucherAction(${v.id}, 'post', '过账成功')">过账</button>
+            <button class="btn btn-sm btn-warn" data-testid="btn-unaudit-${v.id}" onclick="voucherAction(${v.id}, 'unaudit', '已反审核退回草稿')">反审核</button>
+          `;
+        } else {
+          btns = '<span style="color:#9ca3af;font-size:12px;">—</span>';
+        }
+        return `
+          <tr data-testid="voucher-row-${v.id}">
+            <td><input type="checkbox" class="voucher-chk" data-id="${v.id}" data-testid="chk-voucher-${v.id}" ${v.status !== "草稿" ? "disabled" : ""} /></td>
+            <td><strong>${escapeHtml(v.voucher_no)}</strong></td>
+            <td style="white-space:nowrap;">${escapeHtml(v.date)}</td>
+            <td>
+              <div style="font-weight:600;margin-bottom:2px;">${escapeHtml(v.summary)}</div>
+              <div class="entry-detail">${lines}</div>
+            </td>
+            <td class="num">${fmtMoney(v.total_debit)}</td>
+            <td class="num">${fmtMoney(v.total_credit)}</td>
+            <td style="white-space:nowrap;font-size:12px;color:#4b5563;">${escapeHtml(v.creator)} / ${escapeHtml(v.auditor || "—")}</td>
+            <td data-testid="voucher-status-${v.id}">${statusPill(v.status)}</td>
+            <td><div class="actions">${btns}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function resetVoucherFilter() {
+      document.getElementById("vSearch").value = "";
+      document.getElementById("vStatus").value = "all";
+      loadVouchers();
+    }
+
+    function toggleAllVouchers(master) {
+      document.querySelectorAll(".voucher-chk:not(:disabled)").forEach(c => { c.checked = master.checked; });
+    }
+
+    async function voucherAction(id, action, okMsg) {
+      if (!requireLogin()) return;
+      const { res, data } = await authPost(`/api/vouchers/${id}/${action}`);
+      if (!res.ok) { showToast(data.msg || "操作失败", "error"); return; }
+      showToast(`${data.voucher.voucher_no} ${okMsg}`, "success");
+      refreshCurrent();
+    }
+
+    function askVoidVoucher(id, vno) {
+      if (!requireLogin()) return;
+      askConfirm("作废凭证确认", `确定要作废凭证「${vno}」吗？作废后不可恢复。`, "确认作废", async () => {
+        await voucherAction(id, "void", "已作废");
+      }, true);
+    }
+
+    async function batchAuditVouchers() {
+      if (!requireLogin()) return;
+      const ids = Array.from(document.querySelectorAll(".voucher-chk:checked")).map(el => el.dataset.id);
+      if (!ids.length) { showToast("请先勾选至少一条「草稿」凭证", "warn"); return; }
+      let ok = 0;
+      for (const id of ids) {
+        const { res } = await authPost(`/api/vouchers/${id}/audit`);
+        if (res.ok) ok += 1;
+      }
+      showToast(`批量审核完成：成功 ${ok} / ${ids.length} 张`, "success");
+      refreshCurrent();
+    }
+
+    function subjectOptions(selected = "") {
+      return '<option value="">-- 请选择科目 --</option>' + SUBJECTS.map(s =>
+        `<option value="${escapeHtml(s)}" ${s === selected ? "selected" : ""}>${escapeHtml(s)}</option>`
+      ).join("");
+    }
+
+    function addEntryRow(summary = "", subject = "", debit = "", credit = "") {
+      const tbody = document.getElementById("entryRows");
+      const idx = tbody.children.length;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="v-summary" data-testid="entry-summary-${idx}" value="${escapeHtml(summary)}" placeholder="分录摘要" style="width:100%;" /></td>
+        <td><select class="v-subject" data-testid="entry-subject-${idx}" style="width:100%;">${subjectOptions(subject)}</select></td>
+        <td><input type="number" step="0.01" class="v-debit num" data-testid="entry-debit-${idx}" value="${debit}" placeholder="0.00" style="width:100%;" oninput="recalcVoucher()" /></td>
+        <td><input type="number" step="0.01" class="v-credit num" data-testid="entry-credit-${idx}" value="${credit}" placeholder="0.00" style="width:100%;" oninput="recalcVoucher()" /></td>
+        <td style="text-align:center;"><button type="button" class="btn btn-sm btn-default" onclick="removeEntryRow(this)">删</button></td>
+      `;
+      tbody.appendChild(tr);
+      recalcVoucher();
+    }
+
+    function removeEntryRow(btn) {
+      const tbody = document.getElementById("entryRows");
+      if (tbody.children.length <= 2) { showToast("凭证至少保留 2 条分录行", "warn"); return; }
+      btn.closest("tr").remove();
+      recalcVoucher();
+    }
+
+    function openVoucherModal() {
+      if (!requireLogin()) return;
+      document.getElementById("voucherError").classList.remove("show");
+      document.getElementById("vfType").value = "记";
+      document.getElementById("vfSummary").value = "";
+      document.getElementById("entryRows").innerHTML = "";
+      addEntryRow("", "6602 管理费用", "", "");
+      addEntryRow("", "1002 银行存款", "", "");
+      openModal("voucherModal");
+    }
+
+    function recalcVoucher() {
+      let dCents = 0;
+      let cCents = 0;
+      document.querySelectorAll("#entryRows tr").forEach(tr => {
+        dCents += toCents(tr.querySelector(".v-debit").value);
+        cCents += toCents(tr.querySelector(".v-credit").value);
+      });
+      document.getElementById("vSumDebit").textContent = fmtMoney(dCents / 100);
+      document.getElementById("vSumCredit").textContent = fmtMoney(cCents / 100);
+      const badge = document.getElementById("vBalanceBadge");
+      if (dCents === 0 && cCents === 0) {
+        badge.className = "pill pill-draft";
+        badge.textContent = "待录入金额";
+      } else if (dCents === cCents) {
+        badge.className = "pill pill-posted";
+        badge.textContent = "借贷平衡";
+      } else {
+        badge.className = "pill";
+        badge.style.background = "#fee2e2";
+        badge.style.color = "#b91c1c";
+        badge.textContent = `借贷不平（差额 ${fmtMoney(Math.abs(dCents - cCents) / 100)}）`;
+        return;
+      }
+      badge.style.background = "";
+      badge.style.color = "";
+    }
+
+    async function submitVoucher(e) {
+      e.preventDefault();
+      const err = document.getElementById("voucherError");
+      err.classList.remove("show");
+      const entries = Array.from(document.querySelectorAll("#entryRows tr")).map(tr => ({
+        summary: tr.querySelector(".v-summary").value.trim(),
+        subject: tr.querySelector(".v-subject").value,
+        debit: tr.querySelector(".v-debit").value || 0,
+        credit: tr.querySelector(".v-credit").value || 0
+      }));
+      const payload = {
+        company_id: curCompany(),
+        period: curPeriod(),
+        voucher_type: document.getElementById("vfType").value,
+        date: document.getElementById("vfDate").value,
+        summary: document.getElementById("vfSummary").value.trim(),
+        entries
+      };
+      const { res, data } = await authPost("/api/vouchers", payload);
+      if (!res.ok) {
+        err.textContent = data.msg || "保存失败";
+        err.classList.add("show");
+        return;
+      }
+      closeModal("voucherModal");
+      showToast(`凭证 ${data.voucher.voucher_no} 保存成功！`, "success");
+      refreshCurrent();
+    }
+
+    async function loadInvoices() {
+      const q = document.getElementById("invSearch").value.trim();
+      const dir = document.getElementById("invDir").value;
+      const st = document.getElementById("invStatus").value;
+      const p = new URLSearchParams({ company: curCompany(), period: curPeriod() });
+      if (q) p.set("q", q);
+      if (dir !== "all") p.set("direction", dir);
+      if (st !== "all") p.set("status", st);
+      const res = await fetch(`/api/invoices?${p.toString()}`);
+      const data = await res.json();
+      const body = document.getElementById("invoiceBody");
+      if (!data.items.length) {
+        body.innerHTML = '<tr><td colspan="11" class="empty-row" data-testid="invoice-empty">暂无符合条件的发票</td></tr>';
+        return;
+      }
+      body.innerHTML = data.items.map(i => {
+        const dirPill = i.direction === "output"
+          ? '<span class="pill pill-out">销项</span>'
+          : '<span class="pill pill-in">进项</span>';
+        const certBtn = i.direction === "input" && i.status === "待认证"
+          ? `<button class="btn btn-sm btn-success" data-testid="btn-certify-${i.id}" onclick="invoiceAction(${i.id}, 'certify', '勾选认证成功，已计入进项抵扣')">认证</button>`
+          : "";
+        const genBtn = i.status !== "已红冲" && !i.voucher_no
+          ? `<button class="btn btn-sm btn-primary" data-testid="btn-gen-voucher-${i.id}" onclick="genVoucher(${i.id})">生凭证</button>`
+          : "";
+        const redBtn = i.status !== "已红冲"
+          ? `<button class="btn btn-sm btn-danger" data-testid="btn-red-${i.id}" onclick="askRedFlush(${i.id}, '${escapeHtml(i.invoice_no)}')">红冲</button>`
+          : '<span style="color:#9ca3af;font-size:12px;">—</span>';
+        return `
+          <tr data-testid="invoice-row-${i.id}">
+            <td>${dirPill}</td>
+            <td style="font-family:monospace;font-size:12px;">${escapeHtml(i.invoice_no)}</td>
+            <td style="white-space:nowrap;">${escapeHtml(i.invoice_type)}</td>
+            <td>${escapeHtml(i.counterparty)}</td>
+            <td class="num">${fmtMoney(i.amount)}</td>
+            <td class="num">${Math.round(i.tax_rate * 100)}%</td>
+            <td class="num">${fmtMoney(i.tax)}</td>
+            <td class="num"><strong>${fmtMoney(i.total)}</strong></td>
+            <td data-testid="invoice-status-${i.id}">${statusPill(i.status)}</td>
+            <td data-testid="invoice-voucher-${i.id}">${i.voucher_no ? `<code>${escapeHtml(i.voucher_no)}</code>` : '<span style="color:#9ca3af;">未生成</span>'}</td>
+            <td><div class="actions">${certBtn}${genBtn}${redBtn}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function resetInvoiceFilter() {
+      document.getElementById("invSearch").value = "";
+      document.getElementById("invDir").value = "all";
+      document.getElementById("invStatus").value = "all";
+      loadInvoices();
+    }
+
+    function openInvoiceModal() {
+      if (!requireLogin()) return;
+      document.getElementById("invoiceError").classList.remove("show");
+      document.getElementById("ifParty").value = "";
+      document.getElementById("ifAmount").value = "";
+      document.getElementById("ifRate").value = curCompany() === "c2" ? "0.01" : "0.13";
+      recalcInvoice();
+      openModal("invoiceModal");
+    }
+
+    function recalcInvoice() {
+      const amtCents = toCents(document.getElementById("ifAmount").value);
+      const rate = Number(document.getElementById("ifRate").value || 0);
+      const validAmt = amtCents > 0 ? amtCents : 0;
+      const taxCents = Math.round(validAmt * rate);
+      document.getElementById("prevAmt").textContent = fmtMoney(validAmt / 100);
+      document.getElementById("prevTax").textContent = fmtMoney(taxCents / 100);
+      document.getElementById("prevTotal").textContent = fmtMoney((validAmt + taxCents) / 100);
+    }
+
+    async function submitInvoice(e) {
+      e.preventDefault();
+      const err = document.getElementById("invoiceError");
+      err.classList.remove("show");
+      const payload = {
+        company_id: curCompany(),
+        period: curPeriod(),
+        direction: document.getElementById("ifDir").value,
+        invoice_type: document.getElementById("ifType").value,
+        counterparty: document.getElementById("ifParty").value.trim(),
+        amount: document.getElementById("ifAmount").value,
+        tax_rate: document.getElementById("ifRate").value
+      };
+      const { res, data } = await authPost("/api/invoices", payload);
+      if (!res.ok) {
+        err.textContent = data.msg || "保存失败";
+        err.classList.add("show");
+        return;
+      }
+      closeModal("invoiceModal");
+      showToast(`发票 ${data.invoice.invoice_no} 录入成功（价税合计 ¥${fmtMoney(data.invoice.total)}）`, "success");
+      refreshCurrent();
+    }
+
+    async function invoiceAction(id, action, okMsg) {
+      if (!requireLogin()) return;
+      const { res, data } = await authPost(`/api/invoices/${id}/${action}`);
+      if (!res.ok) { showToast(data.msg || "操作失败", "error"); return; }
+      showToast(okMsg, "success");
+      refreshCurrent();
+    }
+
+    async function genVoucher(id) {
+      if (!requireLogin()) return;
+      const { res, data } = await authPost(`/api/invoices/${id}/generate-voucher`);
+      if (!res.ok) { showToast(data.msg || "生成失败", "error"); return; }
+      showToast(`已自动生成借贷平衡凭证：${data.voucher.voucher_no}`, "success");
+      refreshCurrent();
+    }
+
+    function askRedFlush(id, invNo) {
+      if (!requireLogin()) return;
+      askConfirm("发票红冲确认", `确定要红冲发票「${invNo}」吗？红冲后将自动从当期税额统计中剔除。`, "确认红冲", async () => {
+        await invoiceAction(id, "red-flush", `发票 ${invNo} 已红冲`);
+      }, true);
+    }
+
+    function renderTaxSheet(s) {
+      document.getElementById("taxSheetTitle").textContent =
+        `${s.company.name}（${s.company.tax_type}）· ${s.period} 税表`;
+      const badge = document.getElementById("taxDeclBadge");
+      const btn = document.getElementById("btnDeclareTax");
+      const receiptBar = document.getElementById("taxReceiptBar");
+      if (s.declared) {
+        badge.className = "pill pill-posted";
+        badge.textContent = "已申报";
+        btn.disabled = true;
+        btn.textContent = "本期已申报";
+        receiptBar.textContent = `电子税务局回执编号：${s.receipt_no}（申报日期：${s.declared_at}）`;
+        receiptBar.classList.remove("hidden");
+      } else {
+        badge.className = "pill pill-draft";
+        badge.textContent = "未申报";
+        btn.disabled = false;
+        btn.textContent = "一键提交申报";
+        receiptBar.classList.add("hidden");
+      }
+
+      const rows = [
+        ["1", "按适用税率计税销售额（不含税）", "当期未红冲销项发票不含税金额合计", s.output_amount, "tax-row-revenue"],
+        ["2", "销项税额", "当期未红冲销项发票税额合计", s.output_tax, "tax-row-output"],
+        ["3", "进项税额（已认证可抵扣）", `另有待认证进项税 ${fmtMoney(s.input_tax_pending)} 元未计入`, s.input_tax_certified, "tax-row-input"],
+        ["4", "本期应纳增值税", "max(0, 栏2 - 栏3)", s.vat_payable, "tax-row-vat"],
+        ["5", "期末留抵税额", "max(0, 栏3 - 栏2)", s.vat_credit, "tax-row-credit"],
+        ["6", "城市维护建设税（7%）", "栏4 × 7%", s.urban_tax, "tax-row-urban"],
+        ["7", "教育费附加（3%）", "栏4 × 3%", s.edu_tax, "tax-row-edu"],
+        ["8", "地方教育附加（2%）", "栏4 × 2%", s.local_edu_tax, "tax-row-local-edu"],
+        ["9", "本期应纳税费合计", "栏4 + 栏6 + 栏7 + 栏8", s.total_tax, "tax-row-total"],
+      ];
+      document.getElementById("taxTableBody").innerHTML = rows.map(r => `
+        <tr style="${r[0] === "9" ? "background:#f8fafc;font-weight:700;" : ""}">
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td style="color:#6b7280;font-size:12px;">${r[2]}</td>
+          <td class="num" data-testid="${r[4]}">${fmtMoney(r[3])}</td>
+        </tr>
+      `).join("");
+    }
+
+    function askDeclareTax() {
+      if (!requireLogin()) return;
+      askConfirm(
+        "提交增值税申报",
+        `确认提交 ${curPeriod()} 增值税及附加税费申报表吗？提交后将生成模拟电子税务局回执号。`,
+        "确认申报",
+        async () => {
+          const { res, data } = await authPost("/api/tax/declare", {
+            company_id: curCompany(),
+            period: curPeriod()
+          });
+          if (!res.ok) { showToast(data.msg || "申报失败", "error"); return; }
+          showToast(`申报成功！回执号：${data.summary.receipt_no}`, "success");
+          renderTaxSheet(data.summary);
+        }
+      );
+    }
+
+    async function debugApi(path) {
+      const res = await fetch(path);
+      const data = await res.json();
+      document.getElementById("apiOutput").textContent = JSON.stringify(data, null, 2);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        ["loginModal", "voucherModal", "invoiceModal", "confirmModal"].forEach(closeModal);
+      }
+    });
+
+    syncAuthUi();
+    refreshCurrent();
+  </script>
+</body>
+</html>

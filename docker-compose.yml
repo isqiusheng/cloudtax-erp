@@ -1,0 +1,10 @@
+services:
+  cloudtax-erp:
+    image: cloudtax-erp:latest
+    container_name: cloudtax-erp-test
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    environment:
+      - API_USER_PHONE=13800138000
+      - API_USER_PWD=test123456
